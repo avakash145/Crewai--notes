@@ -14,7 +14,7 @@ fast_llm = LLM(
     base_url="http://localhost:11434",
     temperature=0.2,
     timeout=600,
-    max_tokens=8192,
+    max_tokens=8192,    
     extra_body={"think": False, "options": {"num_ctx": 16384}}
 )
 
@@ -94,6 +94,7 @@ answer_generator = Agent(
 )
 
 # --- 4. Flow Orchestration ---
+# --- 4. Flow Orchestration ---
 class ThreeAgentCareerFlow(Flow[CareerBuilderState]):
 
     def _plan_file(self):
@@ -105,7 +106,7 @@ class ThreeAgentCareerFlow(Flow[CareerBuilderState]):
         for sub in ["question", "hint", "answer"]:
             os.makedirs(os.path.join(self.state.output_dir, sub), exist_ok=True)
 
-        # 1. Extract dynamic intent (XYZ topics + how many to generate in this loop)
+        # 1. Extract dynamic intent
         intent_task = Task(
             description=(
                 f"Analyze this user query: '{self.state.user_query}'.\n"
@@ -119,14 +120,18 @@ class ThreeAgentCareerFlow(Flow[CareerBuilderState]):
         intent: SessionRequest = Crew(agents=[task_planner], tasks=[intent_task]).kickoff().pydantic
         self.state.xyz_topics = intent.xyz_topics
         self.state.total_plan_size = intent.total_plan_size
-        # Allow manual override via kickoff inputs, otherwise use parsed count
+
         if self.state.generate_now_count == 1 and intent.generate_now_count > 1:
             self.state.generate_now_count = intent.generate_now_count
 
         # 2. Load existing 100-topic plan if already generated on disk
         if os.path.exists(self._plan_file()):
             with open(self._plan_file(), "r", encoding="utf-8") as f:
-                self.state.curriculum = [PlannedTopic(**item) for item in json.load(f)]
+                loaded = [PlannedTopic(**item) for item in json.load(f)]
+            # Guarantee sequential 1..N numbering even if LLM duplicated numbers
+            for idx, item in enumerate(loaded, start=1):
+                item.question_number = idx
+            self.state.curriculum = loaded
             print(f"📂 Loaded {len(self.state.curriculum)} planned topics from disk.")
             return
 
@@ -159,6 +164,10 @@ class ThreeAgentCareerFlow(Flow[CareerBuilderState]):
             batch_res: TopicBatch = Crew(agents=[topic_planner], tasks=[plan_task]).kickoff().pydantic
             all_topics.extend(batch_res.topics)
 
+        # Enforce clean 1..N numbering
+        for idx, item in enumerate(all_topics, start=1):
+            item.question_number = idx
+
         self.state.curriculum = all_topics
         with open(self._plan_file(), "w", encoding="utf-8") as f:
             json.dump([t.model_dump() for t in all_topics], f, indent=2)
@@ -184,12 +193,14 @@ class ThreeAgentCareerFlow(Flow[CareerBuilderState]):
         q_num = topic.question_number
         q_tag = f"Q{q_num:03d}"
         print(f"\n🚀 [{self.state.generated_this_run + 1}/{self.state.generate_now_count}] Building {q_tag}: {topic.title}")
-        with open('format1.txt','r')as f:
-            format1_template = f.read()  # Paste Fo
-        with open('format2.txt','r')as f:
+
+        with open("format1.txt", "r", encoding="utf-8") as f:
+            format1_template = f.read()
+        with open("format2.txt", "r", encoding="utf-8") as f:
             format2_template = f.read()
-        with open('format3.txt','r')as f:
+        with open("format3.txt", "r", encoding="utf-8") as f:
             format3_template = f.read()
+
         # Agent 1: question_creator
         t_question = Task(
             description=(
@@ -201,7 +212,7 @@ class ThreeAgentCareerFlow(Flow[CareerBuilderState]):
             agent=question_creator
         )
 
-        # Agent 2: hint_generator (takes t_question as context)
+        # Agent 2: hint_generator
         t_hint = Task(
             description=(
                 f"Create the 7-level progressive Hint for Question #{q_num} based on the problem specification.\n"
@@ -212,7 +223,7 @@ class ThreeAgentCareerFlow(Flow[CareerBuilderState]):
             context=[t_question]
         )
 
-        # Agent 3: answer_generator (takes t_question + t_hint as context)
+        # Agent 3: answer_generator
         t_answer = Task(
             description=(
                 f"Create the complete Solution Evaluation (Approaches 1, 2, 3, diagrams, metrics table) for Question #{q_num}.\n"
@@ -223,7 +234,6 @@ class ThreeAgentCareerFlow(Flow[CareerBuilderState]):
             context=[t_question, t_hint]
         )
 
-        # Sequential 3-agent handoff for this single topic
         triplet_crew = Crew(
             agents=[question_creator, hint_generator, answer_generator],
             tasks=[t_question, t_hint, t_answer],
@@ -231,6 +241,39 @@ class ThreeAgentCareerFlow(Flow[CareerBuilderState]):
         )
         triplet_crew.kickoff()
 
+        # --- ADDED: Save each agent's output to disk ---
+        with open(os.path.join(self.state.output_dir, "question", f"{q_tag}.md"), "w", encoding="utf-8") as f:
+            f.write(f"{t_question.output.raw}\n\n---\n👉 [View Hint](../hint/{q_tag}.md) | [View Answer](../answer/{q_tag}.md)\n")
+
+        with open(os.path.join(self.state.output_dir, "hint", f"{q_tag}.md"), "w", encoding="utf-8") as f:
+            f.write(f"{t_hint.output.raw}\n\n---\n⬅️ [Back to Question](../question/{q_tag}.md) | 👉 [View Answer](../answer/{q_tag}.md)\n")
+
+        with open(os.path.join(self.state.output_dir, "answer", f"{q_tag}.md"), "w", encoding="utf-8") as f:
+            f.write(f"{t_answer.output.raw}\n\n---\n⬅️ [Back to Question](../question/{q_tag}.md) | [Back to Hint](../hint/{q_tag}.md)\n")
+
+        self.state.generated_this_run += 1
+        print(f"💾 Saved {q_tag} across question/, hint/, and answer/.")
+
+    # --- ADDED: Dynamic loop router ---
+    @router(generate_one_triplet)
+    def loop_controller(self):
+        if self._get_next_unsolved_topic() is None:
+            return "complete"
+        if self.state.generated_this_run < self.state.generate_now_count:
+            return "next_item"
+        return "complete"
+
+    # --- ADDED: Final summary step ---
+    @listen("complete")
+    def wrap_up(self):
+        remaining = sum(
+            1 for t in self.state.curriculum
+            if not os.path.exists(os.path.join(self.state.output_dir, "answer", f"Q{t.question_number:03d}.md"))
+        )
+        print(f"\n🏁 Run finished! Generated {self.state.generated_this_run} triplet(s). Remaining in plan: {remaining}/{len(self.state.curriculum)}.")
+
+
+# Run the Flow
 flow = ThreeAgentCareerFlow()
 flow.kickoff(inputs={
     "user_query": "Generate all remaining questions",
