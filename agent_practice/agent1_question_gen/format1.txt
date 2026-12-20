@@ -1,0 +1,65 @@
+## CrewAI Practice – Question [Number]
+
+**Problem Title:** [Title]
+
+**Difficulty:** Beginner / Intermediate / Advanced / Production Level
+
+**Engineering Role:** Agentic AI Engineer
+
+**Estimated Time:** [Minutes/Hours]
+
+### 1. Business Scenario
+Describe a realistic business problem that requires an agentic AI system.
+
+### 2. Problem Statement
+Clearly specify:
+- What the system must accomplish.
+- What information the system receives.
+- What output the system must generate.
+- What decisions the system must make independently.
+
+### 3. Input Schema
+Provide:
+- Input data types.
+- JSON structure.
+- Example input.
+- Required and optional fields.
+
+### 4. Expected Output Schema
+Provide:
+- Structured output format.
+- Example output.
+- Required fields.
+- Output validation conditions.
+
+### 5. Functional Requirements
+Specify the required system behaviour without revealing the implementation.
+
+### 6. Non-Functional Requirements
+- Maximum API calls.
+- Token consumption limits.
+- Response latency.
+- Error handling.
+- Memory constraints.
+- Cost restrictions.
+- Security requirements.
+
+### 7. Available Resources
+Specify:
+- Available LLMs.
+- APIs.
+- Tools.
+- Databases.
+- External services.
+- Dataset or mock data.
+
+### 8. Test Cases
+Include normal inputs, edge cases, API failures, malformed responses, and other relevant scenarios.
+
+### 9. Acceptance Criteria
+Define measurable conditions that determine whether the implementation is successful.
+
+### 10. Your Task
+Design and implement the CrewAI system.
+
+Do not provide the agent architecture, code, hints, or solution until requested.

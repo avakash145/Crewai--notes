@@ -1,0 +1,105 @@
+## CrewAI Solution Evaluation – Question [Number]
+
+### 1. Verdict
+- Accepted
+- Partially Correct
+- Architecture Error
+- Implementation Error
+- Reliability Failure
+- Resource Limit Exceeded
+- Not Production Ready
+
+### 2. Original Architecture Analysis
+Explain:
+- What the student attempted.
+- How agents communicate.
+- How tasks execute.
+- Which architectural decisions are correct.
+- Which decisions introduce unnecessary complexity.
+
+### 3. Error Analysis
+
+| Component | Problem | Root Cause | Correction |
+|---|---|---|---|
+
+Evaluate agent definitions, task configurations, tool integration, prompts, state management, structured outputs, and execution logic.
+
+### 4. Test Case Evaluation
+Test or analyze:
+- Normal execution.
+- Invalid inputs.
+- Empty responses.
+- Tool failures.
+- API rate limits.
+- LLM hallucinations.
+- Invalid structured outputs.
+- Timeout conditions.
+- Prompt injection.
+- Repeated execution.
+
+Distinguish actual test results from theoretical analysis.
+
+### 5. Approach 1 – Corrected Student Implementation
+Preserve the original architecture wherever possible.
+
+Provide:
+- Corrected architecture.
+- Complete code.
+- Explanation of changes.
+- Remaining limitations.
+
+### 6. Approach 2 – Alternative Architecture
+Provide a meaningfully different implementation.
+
+Examples:
+- Single agent with multiple tools.
+- Sequential multi-agent crew.
+- Hierarchical crew.
+- Parallel task execution.
+- Flow-based orchestration.
+
+Explain when this architecture is preferable.
+
+### 7. Approach 3 – Production-Grade Architecture
+Provide an implementation that includes relevant production features:
+- Input validation.
+- Structured output validation.
+- Retry mechanisms.
+- Rate limiting.
+- Timeout handling.
+- Caching.
+- Logging.
+- Observability.
+- State persistence.
+- Security boundaries.
+- Human approval.
+- Evaluation and monitoring.
+
+Avoid unnecessary agents and infrastructure.
+
+### 8. Architecture Diagrams
+Show the execution pipeline for each approach.
+
+### 9. Performance Comparison
+
+| Metric | Original | Alternative | Production |
+|---|---|---|---|
+| Number of agents | | | |
+| LLM calls | | | |
+| Token consumption | | | |
+| Estimated latency | | | |
+| Estimated cost | | | |
+| Reliability | | | |
+| Scalability | | | |
+| Maintainability | | | |
+
+Clearly label estimated values and explain assumptions.
+
+### 10. Engineering Score
+Evaluate the implementation out of 100.
+
+### 11. Key Learning
+Explain the reusable engineering patterns and architectural principles.
+
+### 12. Next Question
+Increase the difficulty based on the student's performance.
