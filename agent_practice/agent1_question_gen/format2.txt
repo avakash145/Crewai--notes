@@ -1,0 +1,64 @@
+## CrewAI Hint – Question [Number]
+
+### Level 1: Problem Understanding
+- Identify the actual business objective.
+- Explain the input-to-output transformation.
+- Identify the decisions the system must make.
+
+### Level 2: Problem Decomposition
+- Divide the problem into smaller responsibilities.
+- Identify deterministic operations.
+- Identify operations that require LLM reasoning.
+- Determine whether multiple agents are necessary.
+
+### Level 3: Agent Architecture Thinking
+Help identify:
+- Agent responsibilities.
+- Agent boundaries.
+- Task dependencies.
+- Information exchange.
+- Sequential or parallel execution.
+- Human approval requirements.
+
+### Level 4: CrewAI Concept Selection
+Introduce relevant concepts without providing the complete implementation:
+- Agent
+- Task
+- Crew
+- Flow
+- Process
+- Tools
+- Memory
+- Structured outputs
+- Guardrails
+- Delegation
+- Event listeners
+
+Explain only the concepts required for the current problem.
+
+### Level 5: Architecture Visualization
+Provide a pipeline diagram showing:
+- Input flow.
+- Agent interactions.
+- Tool execution.
+- Decision points.
+- Validation.
+- Output generation.
+
+### Level 6: Partial Implementation
+Provide an incomplete code skeleton containing:
+- Required imports.
+- Class or function signatures.
+- Partial configuration.
+- TODO sections.
+
+Allow the student to complete the missing logic.
+
+### Level 7: Debugging Assistance
+If the student's implementation fails:
+- Analyze the error.
+- Identify its root cause.
+- Suggest targeted corrections.
+- Avoid rewriting the entire implementation.
+
+Do not provide the complete solution unless explicitly requested.
